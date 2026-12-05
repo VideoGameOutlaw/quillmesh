@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test
+      - name: Planted bugs are caught
+        run: sh scripts/planted-bugs.sh
+      - name: CLI smoke test
+        run: |
+          cargo build --release
+          ./target/release/quillmesh refine examples/lake.poly -q30 -a0.01 -o /tmp/lake --svg /tmp/lake.svg | tee /tmp/out.txt
+          grep -q "triangles" /tmp/out.txt
+          head -1 /tmp/lake.1.ele
+      - name: Benchmarks (100k points; the README numbers use 1M)
+        run: cargo run --release --bin bench -- 100000
+
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain and the wasm target
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Build the WebAssembly module
+        run: sh web/build.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Check the page at 375, 1024 and 1280 px
+        run: node web/tests/check.mjs

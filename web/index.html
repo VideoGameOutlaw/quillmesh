@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quillmesh: Delaunay triangulation and quality meshing in the browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Quillmesh</h1>
+  <p>Delaunay triangulation, constrained Delaunay, Ruppert refinement and Voronoi diagrams with exact predicates, compiled from Rust to WebAssembly.</p>
+</header>
+<main>
+  <section class="board">
+    <canvas id="board" aria-label="Mesh board: click to add a point, drag to draw a constraint segment"></canvas>
+    <p class="hint">Click to add a point. Drag to draw a segment (ends snap to nearby points).</p>
+  </section>
+  <section class="panel">
+    <div class="group" role="group" aria-label="View">
+      <button type="button" data-mode="delaunay" aria-pressed="true">Delaunay</button>
+      <button type="button" data-mode="constrained" aria-pressed="false">Constrained</button>
+      <button type="button" data-mode="refined" aria-pressed="false">Refined</button>
+      <button type="button" data-mode="voronoi" aria-pressed="false">Voronoi</button>
+    </div>
+    <label class="slider"><span>Minimum angle <output id="angleOut">20.7</output>&deg;</span>
+      <input id="angle" type="range" min="0" max="34" step="0.1" value="20.7" aria-label="Minimum angle">
+    </label>
+    <label class="select"><span>Maximum area</span>
+      <select id="area" aria-label="Maximum area">
+        <option value="0">none</option>
+        <option value="0.01">0.01</option>
+        <option value="0.002">0.002</option>
+        <option value="0.0005">0.0005</option>
+      </select>
+    </label>
+    <div class="group" role="group" aria-label="Bowyer-Watson steps">
+      <button type="button" id="step">Step insertion</button>
+      <button type="button" id="stopStep" disabled>Stop stepping</button>
+    </div>
+    <div class="group" role="group" aria-label="Input">
+      <button type="button" id="lake">Lake shape</button>
+      <button type="button" id="random">Random points</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <dl id="stats" aria-live="polite"></dl>
+    <p id="error" role="alert"></p>
+  </section>
+</main>
+<footer>MIT licensed. Source and benchmarks in the repository README.</footer>
+<script src="app.js"></script>
+</body>
+</html>

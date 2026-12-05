@@ -1,0 +1,5 @@
+/target
+/web/dist
+/web/node_modules
+/web/wasm/target
+/web/test-results

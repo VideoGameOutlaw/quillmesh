@@ -1,0 +1,18 @@
+[package]
+name = "quillmesh"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "2D Delaunay triangulation, constrained Delaunay and quality mesh generation with exact adaptive predicates"
+rust-version = "1.94"
+
+[dependencies]
+
+[profile.release]
+debug = false
+
+[profile.test]
+opt-level = 2
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(quillmesh_bug, values("incircle_cw_sign", "skip_adaptive", "closed_diametral", "flood_crosses_segments", "duplicate_zero_area"))'] }
